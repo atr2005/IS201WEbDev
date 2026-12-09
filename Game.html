@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A skiing-themed number guessing challenge. Follow the clues and find the hidden lift-ticket number.">
+    <title>Lift Ticket | Number Guessing Game</title>
+    <style>
+        :root { color-scheme:dark; --ice:#c8efff; --navy:#10283a; --orange:#ffb45d; --muted:#b9ced9; }
+        * { box-sizing:border-box; }
+        body { margin:0; min-height:100vh; padding:25px 16px 40px; background:radial-gradient(ellipse at top,#315f78,#0d1c2c 72%); color:#f3f8fb; font:16px/1.5 system-ui,sans-serif; }
+        main { width:min(100%,700px); margin:auto; }
+        a { color:var(--ice); }
+        .topline { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+        h1 { margin:0; font-size:clamp(2.3rem,8vw,4rem); letter-spacing:-.06em; line-height:1; }
+        .topline a { font-size:.9rem; }
+        .tagline { margin:12px 0 20px; color:#d1e4ed; }
+        .game-card,.video-card { padding:clamp(20px,5vw,36px); border:1px solid #ffffff30; border-radius:20px; background:#10283aeF; box-shadow:0 24px 70px #0005; }
+        .mountain { position:relative; overflow:hidden; height:105px; margin:-36px -36px 25px; border-radius:20px 20px 0 0; background:linear-gradient(#7fc2df,#d5f2fc); }
+        .mountain:before,.mountain:after { content:""; position:absolute; bottom:-60px; width:0;height:0;border-left:200px solid transparent;border-right:200px solid transparent;border-bottom:190px solid #749daf; }
+        .mountain:before { left:-25px; }.mountain:after { right:-70px; border-bottom-color:#9ebbc5; }
+        .mountain span { position:absolute; z-index:1; left:50%; top:16px; transform:translateX(-50%); font-size:2rem; }
+        .eyebrow { margin:0 0 5px; color:var(--orange); font-size:.75rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+        h2 { margin:0 0 8px; font-size:1.55rem; }
+        .intro { margin:0 0 22px; color:var(--muted); }
+        .difficulty { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:20px; }
+        .difficulty-label { margin-right:4px; color:var(--muted); font-size:.9rem; }
+        button { border:1px solid #ffffff45; border-radius:999px; padding:9px 15px; background:#ffffff0e; color:#f3f8fb; font:700 .9rem system-ui,sans-serif; cursor:pointer; }
+        button:hover { background:#ffffff20; }
+        button:focus-visible,a:focus-visible,input:focus-visible { outline:3px solid var(--orange); outline-offset:3px; }
+        .difficulty button[aria-pressed="true"] { border-color:var(--orange); background:var(--orange); color:#172c3a; }
+        .range { margin:0 0 20px; color:var(--ice); font-weight:700; }
+        .guess-form { display:flex; gap:10px; }
+        input { min-width:0; flex:1; border:2px solid #7191a2; border-radius:12px; padding:13px 15px; background:#f3f8fb; color:#10283a; font:700 1.1rem system-ui,sans-serif; }
+        .submit { border:0; background:var(--orange); color:#172c3a; padding-inline:22px; }
+        .submit:hover { background:#ffd093; }
+        .feedback { min-height:54px; margin:18px 0 12px; padding:13px 16px; border-radius:12px; background:#ffffff10; color:#fff; font-weight:700; }
+        .feedback.good { color:#a8f0c6; }.feedback.hint { color:#ffe0a8; }
+        .stats { display:flex; justify-content:space-between; gap:12px; padding:13px 0; border-top:1px solid #ffffff24; border-bottom:1px solid #ffffff24; color:var(--muted); font-size:.9rem; }
+        .stats strong { display:block; color:#fff; font-size:1.2rem; }
+        .history { margin:18px 0 0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:7px; }
+        .history li { padding:5px 10px; border-radius:99px; background:#ffffff14; color:#d6e7ee; font-size:.86rem; }
+        .history li.high { color:#ffd093; }.history li.low { color:#a8e8ff; }
+        .actions { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:18px; }
+        .secondary { color:var(--ice); }
+        .video-card { margin-top:28px; }
+        .video-card h2 { margin-bottom:14px; }
+        .video-frame { position:relative; aspect-ratio:16 / 9; overflow:hidden; border-radius:12px; background:#07131c; }
+        .video-frame iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+        .footnote { margin-top:20px; color:#9fb6c4; font-size:.84rem; }
+        .page-nav { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin-top:24px; padding:14px; border-top:1px solid #ffffff30; }
+        @media(max-width:520px) { .mountain { margin:-20px -20px 22px; }.guess-form { flex-direction:column; }.submit { min-height:48px; }.stats { font-size:.8rem; }.actions { align-items:flex-start; flex-direction:column; } }
+    </style>
+</head>
+<body>
+<main>
+    <header class="topline"><h1>LIFT TICKET</h1><a href="FromScratch.html">← Skiing field guide</a></header>
+    <p class="tagline">A mountain-minded number game. Read the clues and find the secret ticket number.</p>
+    <section class="game-card" aria-labelledby="game-title">
+        <div class="mountain" aria-hidden="true"><span>⛷️</span></div>
+        <p class="eyebrow">The lodge challenge</p>
+        <h2 id="game-title">What's the lucky number?</h2>
+        <p class="intro">The lift operator picked a number. You have seven tries to guess it. After each guess, you'll get a direction and a slope-temperature clue.</p>
+        <div class="difficulty" role="group" aria-label="Choose difficulty">
+            <span class="difficulty-label">Trail:</span>
+            <button type="button" data-max="50" aria-pressed="true">Bunny · 1–50</button>
+            <button type="button" data-max="100" aria-pressed="false">Blue · 1–100</button>
+            <button type="button" data-max="250" aria-pressed="false">Black · 1–250</button>
+        </div>
+        <p class="range" id="range-label">Choose a number from 1 to 50 · 7 tries</p>
+        <form class="guess-form" id="guess-form">
+            <label for="guess" class="visually-hidden">Your number guess</label>
+            <input id="guess" name="guess" type="number" min="1" max="50" placeholder="Enter your guess" required autocomplete="off" inputmode="numeric">
+            <button class="submit" type="submit">Take a guess</button>
+        </form>
+        <div class="feedback" id="feedback" role="status" aria-live="polite">Pick a trail and make your first guess.</div>
+        <div class="stats" aria-label="Game statistics">
+            <div>TRIES LEFT<strong id="tries">7</strong></div><div>GAMES WON<strong id="wins">0</strong></div><div>BEST STREAK<strong id="streak">0</strong></div>
+        </div>
+        <ol class="history" id="history" aria-label="Previous guesses"></ol>
+        <div class="actions"><button type="button" class="secondary" id="new-game">New number ↻</button><span id="record" class="difficulty-label"></span></div>
+    </section>
+    <section class="video-card" aria-labelledby="video-title">
+        <h2 id="video-title">Ski inspiration</h2>
+        <div class="video-frame"><iframe src="https://www.youtube.com/embed/OtY410kUNx8" title="Skiing video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+    </section>
+    <p class="footnote">Take another run any time</p>
+    <nav class="page-nav" aria-label="Explore the other pages"><a href="index.html">Resume</a><span aria-hidden="true">·</span><a href="FromScratch.html">Skiing page</a></nav>
+</main>
+<script>
+(() => {
+    const form=document.querySelector('#guess-form'), input=document.querySelector('#guess'), feedback=document.querySelector('#feedback');
+    const triesEl=document.querySelector('#tries'), winsEl=document.querySelector('#wins'), streakEl=document.querySelector('#streak'), historyEl=document.querySelector('#history'), rangeLabel=document.querySelector('#range-label'), recordEl=document.querySelector('#record');
+    let max=50, secret=0, tries=7, finished=false, streak=0, wins=0, bestStreak=0, guesses=[];
+    try { wins=Number(localStorage.getItem('liftTicketWins')||0); bestStreak=Number(localStorage.getItem('liftTicketStreak')||0); } catch(e) {}
+    winsEl.textContent=wins; streakEl.textContent=bestStreak;
+    function startRound(){ secret=Math.floor(Math.random()*max)+1;tries=7;finished=false;guesses=[];input.value='';input.max=max;triesEl.textContent=tries;historyEl.replaceChildren();feedback.className='feedback';feedback.textContent='New ticket, new chance. What is your first guess?';recordEl.textContent='';input.disabled=false;form.querySelector('button').disabled=false;rangeLabel.textContent=`Choose a number from 1 to ${max} · 7 tries`;input.focus(); }
+    document.querySelectorAll('[data-max]').forEach(button=>button.addEventListener('click',()=>{max=Number(button.dataset.max);document.querySelectorAll('[data-max]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));startRound();}));
+    form.addEventListener('submit',event=>{event.preventDefault();if(finished)return;const guess=Number(input.value);if(!Number.isInteger(guess)||guess<1||guess>max){feedback.className='feedback hint';feedback.textContent=`Choose a whole number between 1 and ${max}.`;input.focus();return;}if(guesses.includes(guess)){feedback.className='feedback hint';feedback.textContent='You already tried that number. Pick a different one.';input.select();return;}
+        guesses.push(guess);tries--;triesEl.textContent=tries;const difference=Math.abs(secret-guess);const item=document.createElement('li');item.textContent=guess+(guess<secret?' ↑':' ↓');item.className=guess<secret?'low':'high';historyEl.prepend(item);
+        if(guess===secret){finished=true;streak++;wins++;bestStreak=Math.max(bestStreak,streak);try{localStorage.setItem('liftTicketWins',wins);localStorage.setItem('liftTicketStreak',bestStreak);}catch(e){}winsEl.textContent=wins;streakEl.textContent=bestStreak;feedback.className='feedback good';feedback.textContent=`Bullseye! ${secret} was the number. You found the line in ${guesses.length} ${guesses.length===1?'guess':'guesses'}!`;recordEl.textContent=guesses.length<=3?'🔥 Powder-day instincts!':'';finish();return;}
+        feedback.className='feedback hint';const warmth=difference<=3?'You’re right beside it—deep powder warm!':difference<=10?'Getting warmer.':difference<=25?'A little chilly.':'Way off in the cold!';feedback.textContent=`${guess<secret?'Go higher ↑':'Go lower ↓'} ${warmth} ${tries?`${tries} ${tries===1?'try':'tries'} left.`:`The number was ${secret}.`}`;
+        if(!tries){finished=true;streak=0;feedback.textContent=`The lift operator's number was ${secret}. Your streak is reset—take another run!`;finish();return;}input.value='';input.focus();
+    });
+    function finish(){input.disabled=true;form.querySelector('button').disabled=true;recordEl.textContent=recordEl.textContent||'Round complete';}
+    document.querySelector('#new-game').addEventListener('click',startRound);
+    startRound();
+})();
+</script>
+</body>
+</html>
+on 
